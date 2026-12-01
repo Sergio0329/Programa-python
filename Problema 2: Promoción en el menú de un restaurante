@@ -1,0 +1,91 @@
+# Nombre del estudiante: Sergio Augusto Ayala Diaz
+# Grupo: 213022_329
+# Programa: Fundamentos de Programación
+# Código Fuente: Autoría Propia
+# Problema 2: Promoción en el menú de un restaurante
+
+# Descripción:
+""" El menú se almacena en una matriz con el formato [nombre del producto, precio base, categoría].
+Se aplica un 15 % de descuento a los productos que pertenecen a la categoría objetivo y cuyo precio base es mayor umbral definido."""
+
+# -----------------------------------------------------------
+# CONSTANTES DE LA PROMICIÓN (definidas previamente)
+# -----------------------------------------------------------
+CATEGORIA_OBJETIVO = "Platos Fuertes"       # categoría en promoción
+UMBRAL_PRECIO = 20000                       # precio base debe ser mayor a este valor
+PORCENTAJE_DESCUENTO = 0.15                 # porcentaje de descuento 15%
+
+#-----------------------------------------------------------
+# MATRIZ DEL MENÚ (Nombre del producto, Precio base, Categoría)
+#-----------------------------------------------------------
+menu = [
+    ["Bandeja paisa", 32000, "Platos Fuertes"],
+    ["Churrasco", 38000, "Platos Fuertes"],
+    ["Pasta con pollo", 25000, "Platos Fuertes"],
+    ["Arroz mixto", 22000, "Platos Fuertes"],
+    ["Pechuga", 35000, "Platos Fuertes"],
+    ["Ensalada CESAR", 12000, "Entradas"],
+    ["Sopa", 8000, "Entradas"],
+    ["Postre tres leches", 10000, "Postres"],
+    ["Limonada de coco", 12000, "Bebidas"],
+    ["Jugos naturales", 8000, "Bebidas"],
+]
+
+
+#-----------------------------------------------------------
+# Módulo (FUNCIÓN): calcula el precio final de un producto
+#-----------------------------------------------------------
+def calcular_precio_final(precio_base, categoria):
+    """Retorna el precio final de un producto.
+
+    Parametros:
+        precio_base (float): Precio base del producto.
+        categoria (str): Categoría del producto.
+
+    Regla de negocio:
+        Si el producto pertenece a la categoría objetivo y su precio base es mayor al umbral definido,
+        se aplica un descuento del 15% al precio base.
+    """
+    if categoria == CATEGORIA_OBJETIVO and precio_base > UMBRAL_PRECIO:
+        precio_final = precio_base - (precio_base * PORCENTAJE_DESCUENTO)
+    else:
+        precio_final = precio_base
+    return precio_final
+
+
+#-----------------------------------------------------------
+# PROGRAMA PRINCIPAL
+#-----------------------------------------------------------
+def main():
+    """Programa principal que recorre la matriz del menú y calcula el precio final de cada producto."""
+    print("=" * 62)
+    print("      MENÚ DEL RESTAURANTE - PROMOCIÓN ESPECIAL")
+    print("=" * 62)
+    print(f"Categoría en promoción: {CATEGORIA_OBJETIVO}")
+    print(F"condición              : Precio base > ${UMBRAL_PRECIO:,.0f} pesos")
+    print(f"Descuento aplicado      : {int(PORCENTAJE_DESCUENTO * 100):.0f}%")
+    print("=" * 62)
+    print(f"{'Producto':<22} {'Precio Base':>16} {'Precio Final':>18}")
+    print("-" * 62)
+
+# Estructura repetitiva: recorre cada fila (producto) de la matriz del menú
+    for producto in menu:
+        nombre_producto = producto[0]
+        precio_base = producto[1]
+        categoria = producto[2]
+
+        # Llamada a la función para calcular el precio final
+        precio_final = calcular_precio_final(precio_base, categoria)
+
+        # Se marca con un asterisco (*) los productos que tienen descuento aplicado
+        if precio_final < precio_base:
+            nombre_producto += " *"
+
+        print(f"{nombre_producto:<22} ${precio_base:>14,.0f} ${precio_final:>16,.0f} {nombre_producto}")
+
+    print("=" * 62)
+    print("* Productos con descuento aplicado")
+
+
+if __name__ == "__main__":
+    main()
