@@ -8,43 +8,38 @@
 """ El menú se almacena en una matriz con el formato [nombre del producto, precio base, categoría].
 Se aplica un 15 % de descuento a los productos que pertenecen a la categoría objetivo y cuyo precio base es mayor umbral definido."""
 
-# -----------------------------------------------------------
-# CONSTANTES DE LA PROMICIÓN (definidas previamente)
-# -----------------------------------------------------------
-CATEGORIA_OBJETIVO = "Platos Fuertes"       # categoría en promoción
-UMBRAL_PRECIO = 20000                       # precio base debe ser mayor a este valor
-PORCENTAJE_DESCUENTO = 0.15                 # porcentaje de descuento 15%
+# ---------------------------------------------------------------
+# CONSTANTES DE LA PROMOCIÓN (definidas previamente)
+# ---------------------------------------------------------------
+CATEGORIA_OBJETIVO = "Platos fuertes"   # categoría en promoción
+UMBRAL_PRECIO = 20000                   # el precio base debe ser MAYOR a este valor
+PORCENTAJE_DESCUENTO = 0.15             # 15 %
 
-#-----------------------------------------------------------
-# MATRIZ DEL MENÚ (Nombre del producto, Precio base, Categoría)
-#-----------------------------------------------------------
+# ---------------------------------------------------------------
+# MATRIZ DEL MENÚ: [Nombre del producto, Categoría, Precio base]
+# ---------------------------------------------------------------
 menu = [
-    ["Bandeja paisa", 32000, "Platos Fuertes"],
-    ["Churrasco", 38000, "Platos Fuertes"],
-    ["Pasta con pollo", 25000, "Platos Fuertes"],
-    ["Arroz mixto", 22000, "Platos Fuertes"],
-    ["Pechuga", 35000, "Platos Fuertes"],
-    ["Ensalada CESAR", 12000, "Entradas"],
-    ["Sopa", 8000, "Entradas"],
-    ["Postre tres leches", 10000, "Postres"],
-    ["Limonada de coco", 12000, "Bebidas"],
-    ["Jugos naturales", 8000, "Bebidas"],
+    ["Bandeja paisa",       "Platos fuertes", 32000],
+    ["Sopa de verduras",    "Entradas",       12000],
+    ["Churrasco",           "Platos fuertes", 38000],
+    ["Arroz con pollo",     "Platos fuertes", 18000],   # no supera el umbral
+    ["Limonada de coco",    "Bebidas",         9000],
+    ["Jugo natural",        "Bebidas",         7000],
+    ["Tres leches",         "Postres",        14000],
+    ["Ensalada de la casa", "Entradas",       16000],
 ]
 
 
-#-----------------------------------------------------------
-# Módulo (FUNCIÓN): calcula el precio final de un producto
-#-----------------------------------------------------------
-def calcular_precio_final(precio_base, categoria):
-    """Retorna el precio final de un producto.
+# ---------------------------------------------------------------
+# MÓDULO (FUNCIÓN): calcula el precio final de un producto
+# ---------------------------------------------------------------
+def calcular_precio_final(categoria, precio_base):
+    """
+    Retorna el precio final de un producto.
 
-    Parametros:
-        precio_base (float): Precio base del producto.
-        categoria (str): Categoría del producto.
-
-    Regla de negocio:
-        Si el producto pertenece a la categoría objetivo y su precio base es mayor al umbral definido,
-        se aplica un descuento del 15% al precio base.
+    Si la categoría es la categoría objetivo Y el precio base es mayor
+    al umbral, aplica el 15 % de descuento; en otro caso mantiene el
+    precio base.
     """
     if categoria == CATEGORIA_OBJETIVO and precio_base > UMBRAL_PRECIO:
         precio_final = precio_base - (precio_base * PORCENTAJE_DESCUENTO)
@@ -53,38 +48,129 @@ def calcular_precio_final(precio_base, categoria):
     return precio_final
 
 
-#-----------------------------------------------------------
+# ---------------------------------------------------------------
+# MÓDULO: da formato de dinero a un valor
+# ---------------------------------------------------------------
+def dinero(valor):
+    return f"${valor:,.0f}"
+
+
+# ---------------------------------------------------------------
+# MÓDULO: muestra el menú con sus precios
+# ---------------------------------------------------------------
+def mostrar_menu():
+    print("=" * 70)
+    print("                 MENÚ DEL RESTAURANTE")
+    print("=" * 70)
+    print(f"PROMOCIÓN: {int(PORCENTAJE_DESCUENTO * 100)} % de descuento en "
+          f"'{CATEGORIA_OBJETIVO}' con precio base > ${UMBRAL_PRECIO:,}")
+    print("-" * 70)
+    print(f"{'N°':<4}{'Producto':<22}{'Categoría':<16}{'Precio base':>12}{'Precio final':>14}")
+    print("-" * 70)
+
+    # Estructura repetitiva: recorre la matriz del menú
+    for i in range(len(menu)):
+        nombre = menu[i][0]
+        categoria = menu[i][1]
+        precio_base = menu[i][2]
+        precio_final = calcular_precio_final(categoria, precio_base)
+        marca = " *" if precio_final < precio_base else ""
+        print(f"{i + 1:<4}{nombre:<22}{categoria:<16}{dinero(precio_base):>12}{dinero(precio_final):>14}{marca}")
+
+    print("-" * 70)
+    print("* Producto con promoción aplicada")
+
+
+# ---------------------------------------------------------------
+# MÓDULO: lee un número entero positivo validando la entrada
+# ---------------------------------------------------------------
+def leer_entero(mensaje, minimo, maximo):
+    """Pide un entero entre minimo y maximo; repite hasta que sea válido."""
+    while True:
+        texto = input(mensaje).strip()
+        if texto.isdigit():
+            valor = int(texto)
+            if minimo <= valor <= maximo:
+                return valor
+        print(f"  Entrada no válida. Ingrese un número entero entre {minimo} y {maximo}.")
+
+
+# ---------------------------------------------------------------
+# MÓDULO: captura el pedido del cliente
+# ---------------------------------------------------------------
+def tomar_pedido():
+    """
+    Pide productos y cantidades hasta que el usuario ingrese 0.
+    Retorna una matriz: [Nombre, Cantidad, Precio base, Precio final]
+    """
+    pedido = []
+    print("\nIngrese el pedido. Digite el número del producto (0 para terminar).")
+
+    while True:
+        opcion = leer_entero("\nN° de producto (0 = terminar): ", 0, len(menu))
+        if opcion == 0:
+            break
+
+        producto = menu[opcion - 1]
+        nombre = producto[0]
+        categoria = producto[1]
+        precio_base = producto[2]
+        cantidad = leer_entero(f"Cantidad de '{nombre}' (1-20): ", 1, 20)
+
+        precio_final = calcular_precio_final(categoria, precio_base)
+        pedido.append([nombre, cantidad, precio_base, precio_final])
+        print(f"  Agregado: {cantidad} x {nombre}")
+
+    return pedido
+
+
+# ---------------------------------------------------------------
+# MÓDULO: imprime el informe del pedido
+# ---------------------------------------------------------------
+def mostrar_informe(pedido):
+    print("\n" + "=" * 78)
+    print("                       INFORME DEL PEDIDO")
+    print("=" * 78)
+
+    if len(pedido) == 0:
+        print("No se ingresaron productos en el pedido.")
+        return
+
+    print(f"{'Producto':<22}{'Cant.':>6}{'Precio base':>14}{'Precio final':>15}{'Subtotal':>15}")
+    print("-" * 78)
+
+    total_base = 0
+    total_final = 0
+
+    # Estructura repetitiva: recorre cada línea del pedido
+    for linea in pedido:
+        nombre = linea[0]
+        cantidad = linea[1]
+        precio_base = linea[2]
+        precio_final = linea[3]
+        subtotal = precio_final * cantidad
+
+        total_base += precio_base * cantidad
+        total_final += subtotal
+
+        marca = " *" if precio_final < precio_base else ""
+        print(f"{nombre:<22}{cantidad:>6}{dinero(precio_base):>14}{dinero(precio_final):>15}{dinero(subtotal):>15}{marca}")
+
+    print("-" * 78)
+    print(f"{'Total sin promoción:':<63}{dinero(total_base):>15}")
+    print(f"{'Ahorro por promoción:':<63}{dinero(total_base - total_final):>15}")
+    print(f"{'TOTAL A PAGAR:':<63}{dinero(total_final):>15}")
+    print("* Producto con promoción aplicada")
+
+
+# ---------------------------------------------------------------
 # PROGRAMA PRINCIPAL
-#-----------------------------------------------------------
+# ---------------------------------------------------------------
 def main():
-    """Programa principal que recorre la matriz del menú y calcula el precio final de cada producto."""
-    print("=" * 62)
-    print("      MENÚ DEL RESTAURANTE - PROMOCIÓN ESPECIAL")
-    print("=" * 62)
-    print(f"Categoría en promoción: {CATEGORIA_OBJETIVO}")
-    print(F"condición              : Precio base > ${UMBRAL_PRECIO:,.0f} pesos")
-    print(f"Descuento aplicado      : {int(PORCENTAJE_DESCUENTO * 100):.0f}%")
-    print("=" * 62)
-    print(f"{'Producto':<22} {'Precio Base':>16} {'Precio Final':>18}")
-    print("-" * 62)
-
-# Estructura repetitiva: recorre cada fila (producto) de la matriz del menú
-    for producto in menu:
-        nombre_producto = producto[0]
-        precio_base = producto[1]
-        categoria = producto[2]
-
-        # Llamada a la función para calcular el precio final
-        precio_final = calcular_precio_final(precio_base, categoria)
-
-        # Se marca con un asterisco (*) los productos que tienen descuento aplicado
-        if precio_final < precio_base:
-            nombre_producto += " *"
-
-        print(f"{nombre_producto:<22} ${precio_base:>14,.0f} ${precio_final:>16,.0f} {nombre_producto}")
-
-    print("=" * 62)
-    print("* Productos con descuento aplicado")
+    mostrar_menu()
+    pedido = tomar_pedido()
+    mostrar_informe(pedido)
+    print("\n¡Gracias por su visita!")
 
 
 if __name__ == "__main__":
